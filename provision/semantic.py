@@ -29,15 +29,14 @@ MODEL_DIR = os.path.join(ROOT, "semantic", "horus_lake")
 MODEL_ID = "horus_lake"
 SOURCE_ID = "lake"
 CONNECTION = "lake"
-# Helios pinned to a commit, installed from git into the session (O0c bakes it into the runtime).
-HELIOS_REPO = "https://github.com/Christopheraburns/helios"
-HELIOS_COMMIT = "fb69dab"   # Track H to H.13 (one-line errors from python -m)
+# Helios from PyPI, pinned to a release (O0c bakes it into the runtime). 0.3.0 is the first
+# release, and has everything horus_lake was built with (Track H to H.14).
+HELIOS_VERSION = "0.3.0"
 HELIOS_PACKAGES = (("helios-cortex", "[trino,llm]"), ("helios-model", ""))
 
 
-def pip_requirements(commit: str = HELIOS_COMMIT) -> list:
-    return [f"{name}{extras} @ git+{HELIOS_REPO}@{commit}#subdirectory=packages/{name}"
-            for name, extras in HELIOS_PACKAGES]
+def pip_requirements(version: str = HELIOS_VERSION) -> list:
+    return [f"{name}{extras}=={version}" for name, extras in HELIOS_PACKAGES]
 
 
 # Mistral Large 4 reasons before it answers, and its thinking counts against the answer
