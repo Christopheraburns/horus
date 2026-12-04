@@ -305,6 +305,22 @@ isn't the branch.
 | 17.6 | `horus.py rebuild-from-raw --flow <flow> --from <day> --to <day>`: runs the flow's current NiFi script over its raw rows (the nifi/test harness already runs the scripts outside NiFi), then replaces that flow's rows in `events` for those days, with `obs_hash` dedupe so a re-run is safe. Dry run by default, like `migrate-lake` | A deliberately broken script's days are rebuilt correctly after the fix, in a test | 4 | Built 2026-11-20: `provision/rebuild.py`, `nifi/replay/Replay.groovy` (the scripts on plain Java 8 and Groovy, with the response time as the clock and state carried across responses), columns derived by the migration's tested backfill SQL; finished days only, never before the first raw response. Tested on Trino 460 (`ssb/test/run_rebuild_local.sh`). To do: one real rebuild on the platform |
 | 17.7 | Access: bronze is source data with no marking columns, so its Ranger policies are admin and service users only; agents and the UI read silver and the ontology, never bronze, except to cite a source record by id | Policies in INSTALL.md step 7 | 1 | Done 2026-11-20: INSTALL.md step 7 (the lake policies cover the database; grant others only `events_iceberg`) |
 
+## 18. Helios traces in Horus
+
+Helios 0.4.0 records how each agent question became SQL and draws it (`show_trace`;
+Helios `docs/trace-burndown.md`). Helios keeps no retention: Horus, as the deployer,
+decides how long traces live. Traces go to the lake (the lakehouse backend), governed
+like the rest of it. Agreed 2026-12-04.
+
+| ID | Item | Done when | Est | Status |
+|---|---|---|---|---|
+| 18.1 | The trace topic, created by the provisioner per instance: `horus.<instance>.helios-traces`, with explicit retention (not the broker default) | `create` makes it; `status` shows it. Needs: Helios T.7 | 0.5 | Todo |
+| 18.2 | The `helios_traces` Iceberg tables in the layout Helios documents, partitioned by day, and the SSB job that writes them (deployed like the other jobs) | A question asked over MCP lands in the tables within two minutes. Needs: Helios T.7 | 1 | Todo |
+| 18.3 | The trace HMAC key: generated per instance by the provisioner, kept as a secret, passed to `horus-mcp`; the key ring kept when it rotates | `[trace]` in the instance's helios.toml names it; no key in git or the image | 0.5 | Todo |
+| 18.4 | Retention: `maintain-lake` deletes trace days older than `TRACE_RETENTION_DAYS` (default 30) with Helios's `prune`, skipping pinned traces, and compacts them like `events` | A pinned trace survives a prune that removes its day. Needs: Helios T.11, T.12 | 0.5 | Todo |
+| 18.5 | Upgrade to Helios 0.4.0: `HELIOS_VERSION`, reinstall `~/daedalus-helios`, add `show_trace`, `list_traces` and `pin_trace` to the `horus-mcp` Server, republish and deploy (`docs/CROSS-REPO.md`) | `tools/list` on `horus-mcp` shows the trace tools with `question` required. Needs: Helios T.14, Daedalus 7 | 0.5 | Todo |
+| 18.6 | Demo check: ask a question in an MCP client, then "show me how you got that" | The SVG shows the question, matches, model path, SQL and result, with the snapshot ids; `question_storage = "text"` for the demo | 0.25 | Todo |
+
 ## Carried over
 
 | ID | Item | Status |
