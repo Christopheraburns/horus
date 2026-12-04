@@ -309,15 +309,16 @@ isn't the branch.
 
 Helios 0.4.0 records how each agent question became SQL and draws it (`show_trace`;
 Helios `docs/trace-burndown.md`). Helios keeps no retention: Horus, as the deployer,
-decides how long traces live. Traces go to the lake (the lakehouse backend), governed
-like the rest of it. Agreed 2026-12-04.
+decides how long traces live. Traces go to Helios's SQL store, a SQLite file beside
+the Helios registry in `~/helios-data/<instance>`, not the lake: the trace store is
+independent of the data source (Helios TD.8, 2026-12-04). Agreed 2026-12-04.
 
 | ID | Item | Done when | Est | Status |
 |---|---|---|---|---|
-| 18.1 | The trace topic, created by the provisioner per instance: `horus.<instance>.helios-traces`, with explicit retention (not the broker default) | `create` makes it; `status` shows it. Needs: Helios T.7 | 0.5 | Todo |
-| 18.2 | The `helios_traces` Iceberg tables in the layout Helios documents, partitioned by day, and the SSB job that writes them (deployed like the other jobs) | A question asked over MCP lands in the tables within two minutes. Needs: Helios T.7 | 1 | Todo |
+| 18.1 | ~~The trace topic~~ | Cut 2026-12-04: no lakehouse backend (Helios TD.8) | – | Cut |
+| 18.2 | ~~The `helios_traces` Iceberg tables and their SSB job~~ | Cut 2026-12-04: traces go to Helios's SQL store | – | Cut |
 | 18.3 | The trace HMAC key: generated per instance by the provisioner, kept as a secret, passed to `horus-mcp`; the key ring kept when it rotates | `[trace]` in the instance's helios.toml names it; no key in git or the image | 0.5 | Todo |
-| 18.4 | Retention: `maintain-lake` deletes trace days older than `TRACE_RETENTION_DAYS` (default 30) with Helios's `prune`, skipping pinned traces, and compacts them like `events` | A pinned trace survives a prune that removes its day. Needs: Helios T.11, T.12 | 0.5 | Todo |
+| 18.4 | Tracing on: `[trace] store = "sqlite"` in the instance's helios.toml (the file sits beside the registry; `horus-mcp` is the one process writing it). Retention: `maintain-lake` runs `helios traces prune --older-than TRACE_RETENTION_DAYS` (default 30), which skips pinned traces | A question asked over MCP is in `traces.db`; a pinned trace survives a prune that removes its day. Needs: Helios T.6, T.11, T.12 | 0.5 | Todo |
 | 18.5 | Upgrade to Helios 0.4.0: `HELIOS_VERSION`, reinstall `~/daedalus-helios`, add `show_trace`, `list_traces` and `pin_trace` to the `horus-mcp` Server, republish and deploy (`docs/CROSS-REPO.md`) | `tools/list` on `horus-mcp` shows the trace tools with `question` required. Needs: Helios T.14, Daedalus 7 | 0.5 | Todo |
 | 18.6 | Demo check: ask a question in an MCP client, then "show me how you got that" | The SVG shows the question, matches, model path, SQL and result, with the snapshot ids; `question_storage = "text"` for the demo | 0.25 | Todo |
 
