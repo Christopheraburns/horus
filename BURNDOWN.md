@@ -6,6 +6,9 @@ Work the sections in order; each builds on the one before.
 Security and deployment work (dependency upgrades, per-service images, SSO,
 credentials) is tracked separately in [BURNDOWN-DEPLOY.md](BURNDOWN-DEPLOY.md).
 
+Work that spans Helios or Daedalus names the other repository's item (`Needs:` / `Then:`);
+[docs/CROSS-REPO.md](docs/CROSS-REPO.md) lists what to update so a change shows up in Horus.
+
 ## 1. Mistral as the LLM (Large 4 where possible)
 
 | ID | Item | Done when | Est | Status |
